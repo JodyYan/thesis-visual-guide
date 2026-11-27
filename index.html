@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>程式碼氣味偵測門檻轉移性研究 — 零基礎互動圖解網站 (v20)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <!-- Sticky Header -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <button id="menuBtn" class="menu-btn" aria-label="開啟目錄">☰ 目錄</button>
+      <a class="brand" href="#sec-intro">
+        <span>程式碼氣味門檻轉移性・零基礎圖解</span>
+        <span class="brand-badge">v20 定稿</span>
+      </a>
+      <div class="search-wrap">
+        <input id="globalSearch" class="search-input" type="search" placeholder="全站搜尋：關鍵字、專案名 (hive)、術語、偷懶、防作弊..." aria-label="全域關鍵字搜尋" />
+        <span class="search-kbd">/</span>
+        <button id="searchClear" class="search-clear" title="清除搜尋">×</button>
+      </div>
+      <div class="font-controls" role="group" aria-label="字體大小切換">
+        <button class="font-btn active" data-font="md" title="標準字體 18px">標準 18px</button>
+        <button class="font-btn" data-font="lg" title="舒適字體 20px">舒適 20px</button>
+        <button class="font-btn" data-font="xl" title="超大字體 22px">超大 22px</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Sticky Search Results Drawer -->
+  <section id="searchPanel" class="search-panel" aria-live="polite">
+    <div class="search-panel-hdr">
+      <span id="searchSummary">搜尋結果</span>
+      <div style="display:flex;gap:8px;">
+        <button id="clearHighlightBtn" class="btn outline" style="padding:4px 10px;font-size:14px;">清除正文高亮</button>
+        <button id="closeSearchBtn" class="btn" style="padding:4px 10px;font-size:14px;">收合清單</button>
+      </div>
+    </div>
+    <div id="searchTagStats" class="search-tag-stats"></div>
+    <div id="searchResultsList" class="search-results-list"></div>
+  </section>
+
+  <!-- Tag Filter Chips -->
+  <nav class="filter-bar" aria-label="標籤分類篩選">
+    <div id="filterChips" class="filter-bar-inner"></div>
+  </nav>
+
+  <!-- Main Two-Column Layout -->
+  <div class="layout">
+    <aside id="sidebar" class="sidebar" aria-label="章節導覽">
+      <div class="sidebar-title">七大圖解分區</div>
+      <ul class="toc-list" id="tocList">
+        <li><a href="#sec-intro">1. 零基礎入門與 3 分鐘故事</a></li>
+        <li><a href="#sec-method">2. 研究方法、氣味與上游捉蟲</a></li>
+        <li><a href="#sec-formulas">3. 公式互動實驗室（6 組）</a></li>
+        <li><a href="#sec-figures">4. 正文全部 8 張高清圖解</a></li>
+        <li><a href="#sec-tables">5. 全論文 28 張表互動資料庫</a></li>
+        <li><a href="#sec-glossary">6. 零基礎名詞白話字典</a></li>
+        <li><a href="#sec-qa">7. 指導教授與口試防禦 Q&A</a></li>
+      </ul>
+      <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--border);font-size:14px;color:var(--text-muted);">
+        <div><strong>數據來源：</strong>程式自動由 <code>facts.json</code> 與 17 張實證 CSV 生成</div>
+        <div style="margin-top:4px;"><strong>論文版本：</strong>v20（<code>good-011</code>，58 頁）</div>
+      </div>
+    </aside>
+
+    <main class="main-col" id="mainCol">
+      <!-- 5-Minute Beginner Tour Banner -->
+      <section class="tour-banner" id="tourBanner">
+        <div class="tour-top">
+          <h1 class="tour-title">新手 5 分鐘導讀模式：完全不懂程式與統計也能看懂這篇碩士論文</h1>
+          <span id="tourProgressText" style="font-size:14px;opacity:0.9;">進度 1 / 5</span>
+        </div>
+        <div class="tour-steps" id="tourSteps">
+          <button class="tour-step active" data-target="card-metaphor" data-step="1">① 30 秒健檢比喻</button>
+          <button class="tour-step" data-target="card-upstream" data-step="2">② 為什麼要測這件事</button>
+          <button class="tour-step" data-target="sec-figures" data-step="3">③ 8 張圖看懂結果</button>
+          <button class="tour-step" data-target="sim-lazy-wrap" data-step="4">④ 親手玩懂關鍵現象</button>
+          <button class="tour-step" data-target="card-kpi" data-step="5">⑤ 一句話帶走結論</button>
+        </div>
+      </section>
+
+      <!-- Section 1: Intro -->
+      <section id="sec-intro" class="section-block"></section>
+      <!-- Section 2: Method -->
+      <section id="sec-method" class="section-block"></section>
+      <!-- Section 3: Formulas -->
+      <section id="sec-formulas" class="section-block"></section>
+      <!-- Section 4: 8 Figures -->
+      <section id="sec-figures" class="section-block"></section>
+      <!-- Section 5: 28 Tables -->
+      <section id="sec-tables" class="section-block"></section>
+      <!-- Section 6: Glossary -->
+      <section id="sec-glossary" class="section-block"></section>
+      <!-- Section 7: Defense Q&A -->
+      <section id="sec-qa" class="section-block"></section>
+    </main>
+  </div>
+
+  <!-- Lightbox Modal -->
+  <div id="lightbox" class="lightbox" role="dialog" aria-modal="true" aria-label="圖片放大檢視">
+    <div class="lightbox-inner">
+      <div style="text-align:right;margin-bottom:8px;">
+        <button id="lightboxClose" class="btn">關閉 ✕</button>
+      </div>
+      <img id="lightboxImg" src="" alt="" />
+      <div id="lightboxCap" class="lightbox-cap"></div>
+    </div>
+  </div>
+
+  <!-- Inline Glossary Tooltip -->
+  <div id="tooltipBox" class="tooltip-box" role="tooltip">
+    <div id="tooltipTitle" class="tooltip-title"></div>
+    <div id="tooltipBody"></div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <script src="./data/site_data.js"></script>
+  <script src="./content_data.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
