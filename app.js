@@ -269,7 +269,57 @@
          <li>事後 SESOI $\\pm 0.01$：右界 $+0.0109$ 稍微超出 $+0.01$ → <strong>未達等價</strong></li>
          <li>事後 SESOI $\\pm 0.02$：完全落入 $[-0.02, +0.02]$ → <strong>達成等價</strong></li>
          <li>事後 SESOI $\\pm 0.03$：完全落入 $[-0.03, +0.03]$ → <strong>達成等價</strong></li>
-       </ul>`
+       </ul>
+       <div class="concept-panel" id="hl-tost-sesoi-guide">
+         <div class="concept-lead">
+           <h4 class="concept-lead-title">Hodges-Lehmann 90% CI（TOST / SESOI 等價性檢定）</h4>
+           <p>這三個名詞組合起來，構成統計學上用來證明「<strong>兩組方法表現實務上幾乎一樣（無實質差異）</strong>」的無母數等價性檢定框架。</p>
+         </div>
+         <div class="concept-subhdr">📌 核心名詞定義</div>
+         <div class="concept-grid">
+           <div class="concept-card">
+             <div class="concept-card-hdr">
+               <span class="concept-num">1</span>
+               <h5 class="concept-card-title">Hodges-Lehmann (HL) 估計量</h5>
+             </div>
+             <p>與 Wilcoxon 符號秩檢定相對應的無母數位置差估計量，具有高度抗離群值能力（穩健中位數差）。對於 <span class="math-sym">n</span> 個配對差值 <span class="math-sym">d<sub>1</sub>, d<sub>2</sub>, …, d<sub>n</sub></span>（本論文為 <span class="math-sym">n</span> = 98 個專案的轉移增益 <span class="math-sym">TG<sub>p</sub></span>），HL 估計值為所有成對平均（Walsh averages）的中位數：</p>
+             <div class="concept-eq" aria-label="HL 等於所有成對平均 (d_i + d_j)/2 的中位數">
+               <strong>HL</strong> = median
+               <span style="margin:0 2px;">{</span>
+               <span class="math-frac"><span class="num"><span class="math-sym">d<sub>i</sub></span> + <span class="math-sym">d<sub>j</sub></span></span><span class="den">2</span></span>
+               <span style="margin:0 4px;">|</span>
+               1 &le; <span class="math-sym">i</span> &le; <span class="math-sym">j</span> &le; <span class="math-sym">n</span>
+               <span style="margin:0 2px;">}</span>
+             </div>
+           </div>
+           <div class="concept-card">
+             <div class="concept-card-hdr">
+               <span class="concept-num">2</span>
+               <h5 class="concept-card-title">SESOI（Smallest Effect Size of Interest，最小實質關注效應量）</h5>
+             </div>
+             <p>研究者在實務上認為「值得在意的最小分數差距門檻」，若差距小於此門檻則視為實務無差別；本論文事後設定的 AUC-PRC 界限為 <span class="math-pill">&plusmn;0.01</span>、<span class="math-pill">&plusmn;0.02</span> 與 <span class="math-pill">&plusmn;0.03</span>。</p>
+           </div>
+           <div class="concept-card">
+             <div class="concept-card-hdr">
+               <span class="concept-num">3</span>
+               <h5 class="concept-card-title">TOST（Two One-Sided Tests，雙單尾等價性檢定）</h5>
+             </div>
+             <p>傳統檢定無法在 <span class="math-sym">p</span> &gt; 0.05 時直接宣稱「兩者相等」（因為可能只是檢定力不足）；TOST 透過同時檢驗「<strong>真實差異 &gt; &minus;SESOI</strong>」與「<strong>真實差異 &lt; +SESOI</strong>」兩個單尾假說，來正面驗證差異落入等價區間內。</p>
+           </div>
+           <div class="concept-card">
+             <div class="concept-card-hdr">
+               <span class="concept-num">4</span>
+               <h5 class="concept-card-title">為何採用 90% 信賴區間（CI）</h5>
+             </div>
+             <p>在顯著水準 <span class="math-sym">&alpha;</span> = 0.05 下執行雙單尾檢定，左右兩端各保留 5% 的型一錯誤率（<span class="math-pill">1 &minus; 2&alpha; = 0.90</span>），因此 TOST 在 <span class="math-sym">&alpha;</span> = 0.05 下成立的充要條件，就是 Hodges-Lehmann 90% 信賴區間完全落在 <span class="math-pill">[&minus;SESOI, +SESOI]</span> 之間。</p>
+             <div class="concept-eq" aria-label="TOST 成立充要條件為 HL 90% CI 完全落於正負 SESOI 之間">
+               <span style="white-space:nowrap;">TOST 成立 (<span class="math-sym">&alpha;</span> = 0.05)</span>
+               <span style="margin:0 6px;">&hArr;</span>
+               <span style="white-space:nowrap;">HL 90% CI &sub; [&minus;SESOI, +SESOI]</span>
+             </div>
+           </div>
+         </div>
+       </div>`
     );
 
     document.getElementById("sec-formulas").innerHTML = `
@@ -915,4 +965,10 @@
   initTagFilter();
   initSearch();
   initUI();
+  if (window.location.hash && window.location.hash.length > 1) {
+    const hashTarget = document.getElementById(decodeURIComponent(window.location.hash.slice(1)));
+    if (hashTarget) {
+      requestAnimationFrame(() => hashTarget.scrollIntoView({ behavior: "auto", block: "start" }));
+    }
+  }
 })();
