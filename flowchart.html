@@ -1,0 +1,1022 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LiteSoft-TPE / Con-TPE (rev2.6) 完整實驗流程圖</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Noto Sans TC -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --font-sans: 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+    html, body {
+      font-family: var(--font-sans);
+      background-color: #F4F6F8;
+      color: #1F2937;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+    }
+
+    /* SVG 互動節點樣式（維持 Visual Paradigm Online 經典純淨感） */
+    .flow-node {
+      cursor: pointer;
+      transition: filter 0.15s ease, opacity 0.15s ease;
+    }
+    .flow-node:hover .node-shape {
+      filter: drop-shadow(0 2px 5px rgba(31, 41, 55, 0.18));
+    }
+    .flow-node.active .node-shape {
+      stroke: #1D4ED8 !important;
+      stroke-width: 2.5px !important;
+      filter: drop-shadow(0 0 6px rgba(29, 78, 216, 0.28));
+    }
+
+    /* 畫布捲動區微調 */
+    .canvas-viewport {
+      background-color: #F4F6F8;
+      background-image: radial-gradient(#D1D5DB 1px, transparent 1px);
+      background-size: 20px 20px;
+      cursor: grab;
+    }
+    .canvas-viewport.dragging {
+      cursor: grabbing;
+      user-select: none;
+    }
+
+    /* 自訂極簡捲軸 */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #EEF1F4;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #CBD5E1;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94A3B8;
+    }
+  </style>
+</head>
+<body class="h-screen w-screen flex flex-col">
+
+  <!-- 極簡上方工具列 -->
+  <header class="h-14 bg-white border-b border-slate-200 px-4 flex items-center justify-between shrink-0 z-20 shadow-xs">
+    <div class="flex items-center gap-3 min-w-0">
+      <div class="w-7 h-7 rounded bg-[#FAE59D] border border-[#1F2937] flex items-center justify-center shrink-0">
+        <svg class="w-4 h-4 text-[#1F2937]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="4" y="3" width="16" height="5" rx="1" />
+          <path d="M12 8v3" />
+          <polygon points="12,11 18,15 12,19 6,15" />
+          <path d="M12 19v2" />
+        </svg>
+      </div>
+      <div class="truncate">
+        <h1 class="text-sm sm:text-base font-bold text-slate-800 truncate">
+          LiteSoft-TPE / Con-TPE 碩士論文（rev2.6）完整實驗流程圖
+        </h1>
+      </div>
+    </div>
+
+    <!-- 工具列控制按鈕 -->
+    <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+      <!-- 縮放控制 -->
+      <div class="flex items-center bg-slate-100 rounded-md border border-slate-200 p-0.5">
+        <button id="btnZoomOut" title="縮小" class="px-2 py-1 text-xs sm:text-sm font-medium text-slate-700 hover:bg-white rounded transition">−</button>
+        <button id="btnZoomReset" title="重設為 100%" class="px-2 py-1 text-xs font-semibold text-slate-700 hover:bg-white rounded min-w-[48px] text-center transition">100%</button>
+        <button id="btnZoomIn" title="放大" class="px-2 py-1 text-xs sm:text-sm font-medium text-slate-700 hover:bg-white rounded transition">＋</button>
+      </div>
+
+      <!-- 切換左側五站分段標示 -->
+      <button id="btnToggleStages" class="px-2.5 py-1.5 text-xs font-medium rounded-md border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 transition flex items-center gap-1.5">
+        <span id="stageDot" class="w-2 h-2 rounded-full bg-emerald-500"></span>
+        <span class="hidden md:inline">第一站～第五站標示</span>
+        <span class="md:hidden">五站標示</span>
+      </button>
+
+      <!-- 匯出 SVG -->
+      <button id="btnExportSVG" class="px-2.5 py-1.5 text-xs font-medium rounded-md border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 transition">
+        匯出 SVG
+      </button>
+
+      <!-- 匯出 2x PNG -->
+      <button id="btnExportPNG" class="px-2.5 py-1.5 text-xs font-medium rounded-md bg-slate-800 text-white hover:bg-slate-700 transition">
+        匯出 PNG
+      </button>
+
+      <!-- 切換右側資訊面板 -->
+      <button id="btnTogglePanel" title="展開/收合節點說明面板" class="p-1.5 rounded-md border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 transition">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="3" y="3" width="18" height="18" rx="2" />
+          <line x1="15" y1="3" x2="15" y2="21" />
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- 主內容區：左側純白流程圖畫布 + 右側可收合資訊面板 -->
+  <div class="flex-1 flex overflow-hidden relative">
+
+    <!-- 畫布捲動容器 -->
+    <main id="canvasViewport" class="canvas-viewport flex-1 overflow-auto p-4 sm:p-8 flex justify-center items-start">
+      <!-- 純白畫布紙張 -->
+      <div id="canvasPaper" class="bg-white shadow-md border border-slate-200 rounded-sm origin-top transition-transform duration-150" style="width: 1160px;">
+        <!-- 完整純 SVG 流程圖（精確座標、零重疊、經典 Visual Paradigm Online 配色） -->
+        <svg id="flowchartSVG" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1160 1840" width="1160" height="1840" style="display:block; background:#FFFFFF; font-family: 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', sans-serif;">
+          <defs>
+            <!-- 標準實心黑色箭頭 -->
+            <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#1F2937" />
+            </marker>
+            <!-- 淡化反事實分支箭頭 -->
+            <marker id="arrow-muted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#64748B" />
+            </marker>
+          </defs>
+
+          <!-- 純白底色（確保匯出 SVG/PNG 背景純白） -->
+          <rect x="0" y="0" width="1160" height="1840" fill="#FFFFFF" />
+
+          <!-- ========================================================= -->
+          <!-- 左側五站分段虛線標示群組（可一鍵開關）                      -->
+          <!-- ========================================================= -->
+          <g id="stageMarkersGroup">
+            <!-- 第一站：y = 84 ~ 274 -->
+            <line x1="20" y1="84" x2="1140" y2="84" stroke="#CBD5E1" stroke-width="1.2" stroke-dasharray="6,5" />
+            <rect x="24" y="96" width="136" height="54" rx="4" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1" />
+            <text x="92" y="116" text-anchor="middle" font-size="12.5" font-weight="700" fill="#334155">第一站</text>
+            <text x="92" y="133" text-anchor="middle" font-size="10.5" fill="#475569">資料管線與上游修復</text>
+            <text x="92" y="146" text-anchor="middle" font-size="9.5" fill="#64748B">§3.1, §3.4</text>
+
+            <!-- 第二站：y = 274 ~ 708 -->
+            <line x1="20" y1="274" x2="1140" y2="274" stroke="#CBD5E1" stroke-width="1.2" stroke-dasharray="6,5" />
+            <rect x="24" y="286" width="136" height="54" rx="4" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1" />
+            <text x="92" y="306" text-anchor="middle" font-size="12.5" font-weight="700" fill="#334155">第二站</text>
+            <text x="92" y="323" text-anchor="middle" font-size="10.5" fill="#475569">隔離協定與開發回退</text>
+            <text x="92" y="336" text-anchor="middle" font-size="9.5" fill="#64748B">§3.3, §4.1</text>
+
+            <!-- 第三站：y = 708 ~ 1282 -->
+            <line x1="20" y1="708" x2="1140" y2="708" stroke="#CBD5E1" stroke-width="1.2" stroke-dasharray="6,5" />
+            <rect x="24" y="720" width="136" height="54" rx="4" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1" />
+            <text x="92" y="740" text-anchor="middle" font-size="12.5" font-weight="700" fill="#334155">第三站</text>
+            <text x="92" y="757" text-anchor="middle" font-size="10.5" fill="#475569">雙軌執行與元件消融</text>
+            <text x="92" y="770" text-anchor="middle" font-size="9.5" fill="#64748B">§3.2, §3.4, §3.5, §4.4</text>
+
+            <!-- 第四站：y = 1282 ~ 1538 -->
+            <line x1="20" y1="1282" x2="1140" y2="1282" stroke="#CBD5E1" stroke-width="1.2" stroke-dasharray="6,5" />
+            <rect x="24" y="1294" width="136" height="54" rx="4" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1" />
+            <text x="92" y="1314" text-anchor="middle" font-size="12.5" font-weight="700" fill="#334155">第四站</text>
+            <text x="92" y="1331" text-anchor="middle" font-size="10.5" fill="#475569">確認性檢定與敏感度</text>
+            <text x="92" y="1344" text-anchor="middle" font-size="9.5" fill="#64748B">§4.2, §4.3, §4.9</text>
+
+            <!-- 第五站：y = 1538 ~ 1820 -->
+            <line x1="20" y1="1538" x2="1140" y2="1538" stroke="#CBD5E1" stroke-width="1.2" stroke-dasharray="6,5" />
+            <rect x="24" y="1550" width="136" height="54" rx="4" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1" />
+            <text x="92" y="1570" text-anchor="middle" font-size="12.5" font-weight="700" fill="#334155">第五站</text>
+            <text x="92" y="1587" text-anchor="middle" font-size="10.5" fill="#475569">深度診斷與稽核定稿</text>
+            <text x="92" y="1600" text-anchor="middle" font-size="9.5" fill="#64748B">§4.5–§4.8, 附錄 F</text>
+          </g>
+
+          <!-- ========================================================= -->
+          <!-- 所有正交（90 度）連接線與分支標籤（先繪製於節點底層）        -->
+          <!-- ========================================================= -->
+          <g id="connectorsGroup" fill="none" stroke="#1F2937" stroke-width="1.5">
+            <!-- Start -> Step 1 -->
+            <polyline points="590,70 590,104" marker-end="url(#arrow)" />
+            <!-- Step 1 -> Step 2 -->
+            <polyline points="590,162 590,192" marker-end="url(#arrow)" />
+            <!-- Step 2 -> Step 3 -->
+            <polyline points="590,250 590,294" marker-end="url(#arrow)" />
+            <!-- Step 3 -> Step 4 -->
+            <polyline points="590,352 590,382" marker-end="url(#arrow)" />
+            <!-- Step 4 -> Step 5 (Decision) -->
+            <polyline points="590,440 590,472" marker-end="url(#arrow)" />
+
+            <!-- Step 5 Right Branch (Yes -> Soft Process -> Stop) -->
+            <polyline points="710,516 825,516" stroke="#64748B" marker-end="url(#arrow-muted)" />
+            <polyline points="940,545 940,582" stroke="#64748B" marker-end="url(#arrow-muted)" />
+
+            <!-- Step 5 Down Branch (No -> Step 5b) -->
+            <polyline points="590,560 590,608" marker-end="url(#arrow)" />
+
+            <!-- Step 5b -> Step 6 (Parallel Dispatch) -->
+            <polyline points="590,684 590,736" marker-end="url(#arrow)" />
+
+            <!-- Step 6 Left Branch (WPDP) -->
+            <polyline points="390,770 345,770 345,844" marker-end="url(#arrow)" />
+            <!-- Step 6 Right Branch (CPDP 0%) -->
+            <polyline points="790,770 860,770 860,844" marker-end="url(#arrow)" />
+
+            <!-- WPDP & CPDP Merge -> Step 7 -->
+            <polyline points="345,906 345,930 590,930 590,954" marker-end="url(#arrow)" />
+            <polyline points="860,906 860,930 590,930" />
+
+            <!-- Step 7 -> Step 8 (Decision) -->
+            <polyline points="590,1016 590,1046" marker-end="url(#arrow)" />
+
+            <!-- Step 8 Left Branch (No -> PermissionError -> Stop) -->
+            <polyline points="470,1090 400,1090" stroke="#64748B" marker-end="url(#arrow-muted)" />
+            <polyline points="292,1119 292,1152" stroke="#64748B" marker-end="url(#arrow-muted)" />
+
+            <!-- Step 8 Down Branch (Yes -> Step 8b) -->
+            <polyline points="590,1134 590,1182" marker-end="url(#arrow)" />
+
+            <!-- Step 8b -> Step 9 (Decision) -->
+            <polyline points="590,1258 590,1302" marker-end="url(#arrow)" />
+
+            <!-- Step 9 Left Branch (No -> Stop) -->
+            <polyline points="458,1346 392,1346" stroke="#64748B" marker-end="url(#arrow-muted)" />
+
+            <!-- Step 9 Down Branch (Yes -> Step 9b) -->
+            <polyline points="590,1390 590,1438" marker-end="url(#arrow)" />
+
+            <!-- Step 9b -> Step 10 -->
+            <polyline points="590,1514 590,1558" marker-end="url(#arrow)" />
+
+            <!-- Step 10 -> Step 11 -->
+            <polyline points="590,1634 590,1664" marker-end="url(#arrow)" />
+
+            <!-- Step 11 -> Step 12 (Stop) -->
+            <polyline points="590,1722 590,1756" marker-end="url(#arrow)" />
+          </g>
+
+          <!-- 分支標籤（帶純白底襯，絕不與線條重疊） -->
+          <g id="branchLabelsGroup" font-size="11.5" font-weight="600">
+            <!-- Step 5 Yes -->
+            <rect x="744" y="505" width="38" height="20" rx="3" fill="#FFFFFF" />
+            <text x="763" y="519" text-anchor="middle" fill="#475569">Yes</text>
+
+            <!-- Step 5 No -->
+            <rect x="506" y="572" width="168" height="22" rx="3" fill="#FFFFFF" />
+            <text x="590" y="587" text-anchor="middle" fill="#1F2937">No：0.1389 &lt; 0.1705</text>
+
+            <!-- Step 6 WPDP -->
+            <rect x="295" y="795" width="100" height="20" rx="3" fill="#FFFFFF" />
+            <text x="345" y="809" text-anchor="middle" fill="#1F2937">WPDP 專案內</text>
+
+            <!-- Step 6 CPDP -->
+            <rect x="802" y="795" width="116" height="20" rx="3" fill="#FFFFFF" />
+            <text x="860" y="809" text-anchor="middle" fill="#1F2937">CPDP 0% 冷啟動</text>
+
+            <!-- Step 8 No -->
+            <rect x="418" y="1079" width="34" height="20" rx="3" fill="#FFFFFF" />
+            <text x="435" y="1093" text-anchor="middle" fill="#475569">No</text>
+
+            <!-- Step 8 Yes -->
+            <rect x="488" y="1146" width="204" height="22" rx="3" fill="#FFFFFF" />
+            <text x="590" y="1161" text-anchor="middle" fill="#1F2937">Yes：全實驗累計 4,898 次授權</text>
+
+            <!-- Step 9 No -->
+            <rect x="408" y="1335" width="34" height="20" rx="3" fill="#FFFFFF" />
+            <text x="425" y="1349" text-anchor="middle" fill="#475569">No</text>
+
+            <!-- Step 9 Yes -->
+            <rect x="530" y="1402" width="120" height="22" rx="3" fill="#FFFFFF" />
+            <text x="590" y="1417" text-anchor="middle" fill="#1F2937">Yes：4/4 成立</text>
+          </g>
+
+          <!-- ========================================================= -->
+          <!-- 所有流程圖節點（起點 / 處理步驟 / 條件判斷 / 終點）          -->
+          <!-- ========================================================= -->
+          <g id="nodesGroup">
+            <!-- 起點：開始 -->
+            <g class="flow-node" data-node="start">
+              <circle class="node-shape" cx="590" cy="48" r="22" fill="#F6C6C7" stroke="#1F2937" stroke-width="1.6" />
+              <text x="590" y="52.5" text-anchor="middle" font-size="13" font-weight="700" fill="#111827">開始</text>
+            </g>
+
+            <!-- Step 1 -->
+            <g class="flow-node" data-node="step1">
+              <rect class="node-shape" x="330" y="104" width="520" height="58" rx="4" fill="#FAE59D" stroke="#1F2937" stroke-width="1.6" />
+              <text x="590" y="128" text-anchor="middle" font-size="13.5" font-weight="700" fill="#111827">載入 98 個 Apache Java 專案</text>
+              <text x="590" y="148" text-anchor="middle" font-size="11.5" fill="#1F2937">v1–v4 訓練、v5 測試（152,585 筆）；13 指標 → 15 門檻 → 11 氣味</text>
+            </g>
+
+            <!-- Step 2 -->
+            <g class="flow-node" data-node="step2">
+              <rect class="node-shape" x="330" y="192" width="520" height="58" rx="4" fill="#FAE59D" stroke="#1F2937" stroke-width="1.6" />
+              <text x="590" y="216" text-anchor="middle" font-size="13.5" font-weight="700" fill="#111827">上游提交 1f67169 三項修復 &amp; Gate T0 對齊</text>
+              <text x="590" y="236" text-anchor="middle" font-size="11.5" fill="#1F2937">Hub-Like FANOUT (&lt;→&gt;)、UA/BM→NOF、統一階梯式 AP；845 檔雜湊鎖定</text>
+            </g>
+
+            <!-- Step 3 -->
+            <g class="flow-node" data-node="step3">
+              <rect class="node-shape" x="340" y="294" width="500" height="58" rx="4" fill="#FAE59D" stroke="#1F2937" stroke-width="1.6" />
+              <text x="590" y="318" text-anchor="middle" font-size="13.5" font-weight="700" fill="#111827">確定性切分 20 開發 / 78 確認測試專案</text>
+              <text x="590" y="338" text-anchor="middle" font-size="11.5" fill="#1F2937">並完成第一次 FreeTSA 協定鎖定（Protocol Lock）</text>
+            </g>
+
+            <!-- Step 4 -->
+            <g class="flow-node" data-node="step4">
+              <rect class="node-shape" x="340" y="382" width="500" height="58" rx="4" fill="#FAE59D" stroke="#1F2937" stroke-width="1.6" />
+              <text x="590" y="406" text-anchor="middle" font-size="13.5" font-weight="700" fill="#111827">開發集搜尋（n=20, Seed 11, K=1）</text>
+              <text x="590" y="426" text-anchor="middle" font-size="11.5" fill="#1F2937">掃描 12 組單種子候選（9 組軟門檻 / 3 組硬門檻）</text>
+            </g>
+
+            <!-- Step 5 Decision -->
+            <g class="flow-node" data-node="step5">
+              <polygon class="node-shape" points="590,472 710,516 590,560 470,516" fill="#F5C79B" stroke="#1F2937" stroke-width="1.6" />
+              <text x="590" y="512" text-anchor="middle" font-size="12.5" font-weight="700" fill="#111827">最佳軟門檻雙軌 AP</text>
+              <text x="590" y="530" text-anchor="middle" font-size="12.5" font-weight="700" fill="#111827">≥ 最佳硬門檻？</text>
+            </g>
+
+            <!-- Step 5 Right Branch: Soft Process (Untriggered) -->
+            <g class="flow-node" data-node="step5_yes">
+              <rect class="node-shape" x="825" y="487" width="230" height="58" rx="4" fill="#FEF3C7" stroke="#64748B" stroke-width="1.5" stroke-dasharray="5,3" />
+              <text x="940" y="512" text-anchor="middle" font-size="12.5" font-weight="700" fill="#334155">沿用軟門檻為主方法</text>
+              <text x="940" y="531" text-anchor="middle" font-size="11" fill="#64748B">（本實證未觸發）</text>
+            </g>
+
+            <!-- Step 5 Right Branch Stop -->
+            <g class="flow-node" data-node="step5_yes">
+              <rect class="node-shape" x="845" y="582" width="190" height="40" rx="20" ry="20" fill="#F6C6C7" stroke="#64748B" stroke-width="1.5" stroke-dasharray="5,3" />
+              <text x="940" y="606.5" text-anchor="middle" font-size="12" font-weight="700" fill="#334155">續行正式驗證（未觸發）</text>
+            </g>
+
+            <!-- Step 5b: Fallback -->
+            <g class="flow-node" data-node="step5b">
+              <rect class="node-shape" x="320" y="608" width="540" height="76" rx="4" fill="#FAE59D" stroke="#1F2937" stroke-width="1.6" />
+              <text x="590" y="631" text-anchor="middle" font-size="13.5" font-weight="700" fill="#111827">觸發預先回退：鎖定硬門檻 λ=0.25</text>
+              <text x="590" y="650" text-anchor="middle" font-size="11.5" fill="#1F2937">疊加預先固定 K=3 中位集成 → Con-TPE (Ours, R+O+E)</text>
+              <text x="590" y="669" text-anchor="middle" font-size="11.5" fill="#1F2937">完成第二次 FreeTSA 協定鎖定（保留 c*=0.25 供軟化消融）</text>
+            </g>
+
+            <!-- Step 6 Parallel Execution -->
+            <g class="flow-node" data-node="step6">
+              <rect class="node-shape" x="390" y="736" width="400" height="68" rx="4" fill="#FAE59D" stroke="#1F2937" stroke-width="1.6" />
+              <text x="590" y="764" text-anchor="middle" font-size="13" font-weight="700" fill="#111827">雙軌並行執行（WPDP 與 CPDP 皆執行）</text>
+              <text x="590" y="786" text-anchor="middle" font-size="11.5" fill="#1F2937">全量 98 專案、3 種子（11, 22, 33）</text>
+            </g>
+
+            <!-- Step 6 Left: WPDP -->
+            <g class="flow-node" data-node="step6_wpdp">
+              <rect class="node-shape" x="185" y="844" width="320" height="62" rx="4" fill="#FAE59D" stroke="#1F2937" stroke-width="1.6" />
+              <text x="345" y="870" text-anchor="middle" font-size="12.5" font-weight="700" fill="#111827">單專案 v1–v4 內層 4 折 GroupKFold</text>
+              <text x="345" y="891" text-anchor="middle" font-size="11.5" fill="#1F2937">搜尋 15 維門檻 → 轉 11 維氣味</text>
+            </g>
+
+            <!-- Step 6 Right: CPDP 0% -->
+            <g class="flow-node" data-node="step6_cpdp">
+              <rect class="node-shape" x="675" y="844" width="370" height="62" rx="4" fill="#FAE59D" stroke="#1F2937" stroke-width="1.6" />
+              <text x="860" y="870" text-anchor="middle" font-size="12.5" font-weight="700" fill="#111827">10 折專案 GroupKFold ＋ 5,000 列來源池</text>
+              <text x="860" y="891" text-anchor="middle" font-size="11.5" fill="#1F2937">3 折搜尋門檻 → 轉氣味 ＋ k=10 無監督 KNN 過濾</text>
+            </g>
+
+            <!-- Step 7: Converged -->
+            <g class="flow-node" data-node="step7">
+              <rect class="node-shape" x="310" y="954" width="560" height="62" rx="4" fill="#FAE59D" stroke="#1F2937" stroke-width="1.6" />
+              <text x="590" y="980" text-anchor="middle" font-size="13.5" font-weight="700" fill="#111827">訓練端安全 SMOTE (k=5) ＋ 無剪枝 CART</text>
+              <text x="590" y="1001" text-anchor="middle" font-size="11.5" fill="#1F2937">對 v5 輸出預測機率（WPDP 另設輔助 NN 層；對照 9 組策略，含 3 組唯讀基線）</text>
+            </g>
+
+            <!-- Step 8 Decision: EvaluationVault -->
+            <g class="flow-node" data-node="step8">
+              <polygon class="node-shape" points="590,1046 710,1090 590,1134 470,1090" fill="#F5C79B" stroke="#1F2937" stroke-width="1.6" />
+              <text x="590" y="1086" text-anchor="middle" font-size="12.5" font-weight="700" fill="#111827">EvaluationVault</text>
+              <text x="590" y="1104" text-anchor="middle" font-size="12.5" font-weight="700" fill="#111827">授權驗證通過？</text>
+            </g>
+
+            <!-- Step 8 Left Branch: PermissionError -->
+            <g class="flow-node" data-node="step8_no">
+              <rect class="node-shape" x="185" y="1061" width="215" height="58" rx="4" fill="#FEF3C7" stroke="#64748B" stroke-width="1.5" stroke-dasharray="5,3" />
+              <text x="292.5" y="1085" text-anchor="middle" font-size="12.5" font-weight="700" fill="#334155">拋出 PermissionError</text>
+              <text x="292.5" y="1104" text-anchor="middle" font-size="11" fill="#64748B">阻斷測試集標籤洩漏（實測 0 次）</text>
+            </g>
+
+            <!-- Step 8 Left Stop -->
+            <g class="flow-node" data-node="step8_no">
+              <rect class="node-shape" x="232.5" y="1152" width="120" height="38" rx="19" ry="19" fill="#F6C6C7" stroke="#64748B" stroke-width="1.5" stroke-dasharray="5,3" />
+              <text x="292.5" y="1175.5" text-anchor="middle" font-size="12.5" font-weight="700" fill="#334155">終止</text>
+            </g>
+
+            <!-- Step 8b: Unlock & Metrics -->
+            <g class="flow-node" data-node="step8b">
+              <rect class="node-shape" x="320" y="1182" width="540" height="76" rx="4" fill="#FAE59D" stroke="#1F2937" stroke-width="1.6" />
+              <text x="590" y="1205" text-anchor="middle" font-size="13.5" font-weight="700" fill="#111827">唯一一次授權解鎖 v5 真實標籤</text>
+              <text x="590" y="1224" text-anchor="middle" font-size="11.5" fill="#1F2937">計算階梯式 AP、梯形 PR、ROC-AUC、F1、Recall@20% LOC</text>
+              <text x="590" y="1243" text-anchor="middle" font-size="11.5" fill="#1F2937">（負向標籤洗牌壓力測試 8/8 位元組一致）</text>
+            </g>
+
+            <!-- Step 9 Decision: H1-H4 -->
+            <g class="flow-node" data-node="step9">
+              <polygon class="node-shape" points="590,1302 722,1346 590,1390 458,1346" fill="#F5C79B" stroke="#1F2937" stroke-width="1.6" />
+              <text x="590" y="1342" text-anchor="middle" font-size="12.5" font-weight="700" fill="#111827">H1–H4 單尾 Holm</text>
+              <text x="590" y="1360" text-anchor="middle" font-size="12" font-weight="700" fill="#111827">Wilcoxon (n=78) 全成立？</text>
+            </g>
+
+            <!-- Step 9 Left Stop (Untriggered) -->
+            <g class="flow-node" data-node="step9_no">
+              <rect class="node-shape" x="185" y="1326" width="207" height="40" rx="20" ry="20" fill="#F6C6C7" stroke="#64748B" stroke-width="1.5" stroke-dasharray="5,3" />
+              <text x="288.5" y="1350.5" text-anchor="middle" font-size="12" font-weight="700" fill="#334155">不主張優越性（未觸發）</text>
+            </g>
+
+            <!-- Step 9b: Main Results & Sensitivity -->
+            <g class="flow-node" data-node="step9b">
+              <rect class="node-shape" x="280" y="1438" width="620" height="76" rx="4" fill="#FAE59D" stroke="#1F2937" stroke-width="1.6" />
+              <text x="590" y="1461" text-anchor="middle" font-size="13.5" font-weight="700" fill="#111827">確立主結果、消融比較與非確認性敏感度複查</text>
+              <text x="590" y="1480" text-anchor="middle" font-size="11.5" fill="#1F2937">WPDP AP 0.1860 vs C 0.1755 / A 0.1677；CPDP AP 0.1732 vs C 0.1621 / A 0.1622</text>
+              <text x="590" y="1499" text-anchor="middle" font-size="11.5" fill="#1F2937">Seed 11 敏感度：C-paper、C-fullpool、Bounds-[1%, 20%]</text>
+            </g>
+
+            <!-- Step 10: 4 Diagnostics -->
+            <g class="flow-node" data-node="step10">
+              <rect class="node-shape" x="280" y="1558" width="620" height="76" rx="4" fill="#FAE59D" stroke="#1F2937" stroke-width="1.6" />
+              <text x="590" y="1581" text-anchor="middle" font-size="13.5" font-weight="700" fill="#111827">執行四項深度診斷分析</text>
+              <text x="590" y="1600" text-anchor="middle" font-size="11.5" fill="#1F2937">Lazy Class 26.1%/23.9%・百分位 SD 降 38.4%/41.8% 與 ICC(1)</text>
+              <text x="590" y="1619" text-anchor="middle" font-size="11.5" fill="#1F2937">PR 梯形膨脹診斷・5 專案實體反正規化（最大誤差 3.33e-16）</text>
+            </g>
+
+            <!-- Step 11: Gate T0-T9 -->
+            <g class="flow-node" data-node="step11">
+              <rect class="node-shape" x="310" y="1664" width="560" height="58" rx="4" fill="#FAE59D" stroke="#1F2937" stroke-width="1.6" />
+              <text x="590" y="1688" text-anchor="middle" font-size="13.5" font-weight="700" fill="#111827">通過 Gate T0–T9 自動化稽核與 6 本 Colab 驗證筆記本</text>
+              <text x="590" y="1708" text-anchor="middle" font-size="11.5" fill="#1F2937">31 篇 HTTP-200 文獻、0 AST 字面數違規、80 頁定稿同步</text>
+            </g>
+
+            <!-- Step 12: End -->
+            <g class="flow-node" data-node="step12">
+              <rect class="node-shape" x="485" y="1756" width="210" height="42" rx="21" ry="21" fill="#F6C6C7" stroke="#1F2937" stroke-width="1.6" />
+              <text x="590" y="1781.5" text-anchor="middle" font-size="13.5" font-weight="700" fill="#111827">結束（定稿 rev2.6）</text>
+            </g>
+          </g>
+
+          <!-- ========================================================= -->
+          <!-- 右下角極簡圖例（Visual Paradigm Online 風格）               -->
+          <!-- ========================================================= -->
+          <g id="legendGroup" transform="translate(805, 1732)">
+            <rect x="0" y="0" width="330" height="82" rx="4" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2" />
+            <text x="14" y="21" font-size="11.5" font-weight="700" fill="#334155">流程圖圖例（點擊任一節點檢視細節）</text>
+
+            <!-- Start / Stop -->
+            <rect x="14" y="34" width="34" height="16" rx="8" ry="8" fill="#F6C6C7" stroke="#1F2937" stroke-width="1.3" />
+            <text x="56" y="46" font-size="11" fill="#1F2937">起點 / 終點</text>
+
+            <!-- Process -->
+            <rect x="132" y="34" width="30" height="16" rx="3" fill="#FAE59D" stroke="#1F2937" stroke-width="1.3" />
+            <text x="170" y="46" font-size="11" fill="#1F2937">處理步驟</text>
+
+            <!-- Decision -->
+            <polygon points="244,31 259,42 244,53 229,42" fill="#F5C79B" stroke="#1F2937" stroke-width="1.3" />
+            <text x="266" y="46" font-size="11" fill="#1F2937">條件判斷</text>
+
+            <!-- Untriggered dashed -->
+            <line x1="14" y1="67" x2="48" y2="67" stroke="#64748B" stroke-width="1.5" stroke-dasharray="4,3" />
+            <text x="56" y="71" font-size="10.5" fill="#64748B">虛線外框與灰線代表未觸發之反事實保護路徑</text>
+          </g>
+        </svg>
+      </div>
+    </main>
+
+    <!-- 右側可收合輕量資訊卡面板 -->
+    <aside id="infoPanel" class="w-80 sm:w-96 bg-white border-l border-slate-200 flex flex-col shrink-0 transition-all duration-200 z-10 overflow-hidden">
+      <div class="px-4 py-3 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+        <span class="text-xs font-bold uppercase tracking-wider text-slate-600">節點詳情與研究邊界</span>
+        <button id="btnClosePanel" class="text-slate-400 hover:text-slate-700 text-sm px-1.5 py-0.5 rounded">✕</button>
+      </div>
+      <div id="infoContent" class="p-4 overflow-y-auto flex-1 space-y-4 text-sm">
+        <!-- 動態填入內容 -->
+      </div>
+    </aside>
+
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. 節點詳細資料（全部數據與研究邊界嚴格對齊 rev2.6 定稿）
+    // =========================================================================
+    const NODE_DETAILS = {
+      start: {
+        stage: '流程起點',
+        section: '全本總覽（rev2.6）',
+        title: '實驗總管線啟動',
+        summary: '本流程圖完整對應 LiteSoft-TPE（四元件探索框架）與 Con-TPE（硬門檻主方法，代號 Ours）於純單核心 CPU 環境下跨三組種子（11, 22, 33）之端對端實證流程。',
+        metrics: [
+          '執行環境：單核心鎖定（OMP/OPENBLAS/MKL/NUMEXPR=1、torch.set_num_threads(1)）',
+          '資料規模：98 個 Apache Java 專案、v5 測試集共 152,585 筆類別實例',
+          '版本狀態：rev2.6 定稿，Gate T0–T9 全數 PASS（80 頁 PDF）'
+        ],
+        boundaries: [
+          '所有實證數據均對應 2026-12-07 產出之 rev2.6 定稿，未做任何事後修改。'
+        ]
+      },
+      step1: {
+        stage: '第一站｜資料管線與上游修復',
+        section: '§3.1 資料來源與特徵轉換鏈',
+        title: '載入 98 個 Apache Java 專案',
+        summary: '沿用 Zenodo 公開資料集（DOI: 10.5281/zenodo.15294379），每個專案包含五個連續版本：v1–v4 作為歷史訓練集，v5 作為未見測試集。將 13 項正規化指標（11 個獨立連續欄位＋2 個布林旗標）透過 15 項門檻轉為 11 項程式碼氣味向量。',
+        metrics: [
+          'v5 測試集總筆數：152,585 筆；原始 Metrics.csv：628,060 筆（100.00% 精確銜接）',
+          '欄位正規化實質：同版本內 Min-Max 線性正規化（值域 [0,1]），雖欄位命名帶 _zscore 後綴',
+          '15 項門檻（T0–T14）映射至 11 項程式碼氣味'
+        ],
+        boundaries: [
+          '基線 A 直接沿用資料集預先計算之固定門檻氣味欄位，未經過修復版 src/smells.py 重算。',
+          '附錄 A 註記：unnecessary_abstraction（>）與 broken_modularization（<）依上游 models.py 與資料集實作對齊，與原論文 [1] 表 1 印刷方向互易。'
+        ]
+      },
+      step2: {
+        stage: '第一站｜資料管線與上游修復',
+        section: '§3.1 表 3-1 & Gate T0',
+        title: '上游提交 1f67169 三項修復 & Gate T0 對齊',
+        summary: '在展開新實驗前，先稽核原論文公開儲存庫（提交 1f67169）並修復三項實作異常，同時以 SHA-256 鎖定既有工作區 845 份唯讀基線檔案，確保新舊方法在完全一致的折次與測試列上公平比較。',
+        metrics: [
+          '異常一（models.py:L28）：Hub-Like Modularization 之 FANOUT_zscore 改為「大於」',
+          '異常二（models.py:L30）：UA / BM 欄位索引由索引 6（FANIN）改為索引 4（NOF）',
+          '異常三：全面統一採用無插值階梯式 AP 為主指標（並列報告梯形 AUC-PRC）',
+          'Gate T0：845 份唯讀檔雜湊驗證通過；既有 CPDP（457,755 列）與 WPDP（2,746,530 列）鍵值 100% 對齊'
+        ],
+        boundaries: [
+          '基線 A、B、C 之單核心耗時係唯讀複用既有階段紀錄，跨批次硬體與系統負載是否完全一致未記錄。'
+        ]
+      },
+      step3: {
+        stage: '第二站｜隔離協定與開發集回退',
+        section: '§3.3 專案切分與協定鎖定',
+        title: '確定性切分 20 開發 / 78 確認測試專案',
+        summary: '依預先固定規則將 98 個專案確定性切分為 20 個開發專案（Dev Set）與 78 個確認測試專案（Confirmatory Test Set），並對實驗協定檔案申請第一次 FreeTSA RFC 3161 時間戳。',
+        metrics: [
+          '開發集：n = 20 專案（專用於軟硬門檻回退判斷與 λ 選擇）',
+          '確認測試集：n = 78 專案（嚴格隔離於開發調參之外）'
+        ],
+        boundaries: [
+          '兩次 FreeTSA 時間戳定位為「協定鎖定（Protocol Lock）」，非臨床意義之結果盲測預先註冊；實際保護範圍限於軟硬回退決策與 λ 選擇。'
+        ]
+      },
+      step4: {
+        stage: '第二站｜隔離協定與開發集回退',
+        section: '§4.1 開發集搜尋結果',
+        title: '開發集搜尋（n=20, Seed 11, K=1）',
+        summary: '僅在 20 個開發專案上以單一種子（Seed 11）與單組門檻（K=1）掃描 12 組候選設定，包含 9 組軟門檻（不同陡度 c 與約束權重 λ）與 3 組硬門檻（不同 λ），評估雙軌平均階梯式 AP。',
+        metrics: [
+          '候選總數：12 組（9 組軟門檻 / 3 組硬門檻）',
+          '開發集僅用來決定軟硬回退與最佳 λ，不在此階段調整 K 值（K=3 為預先固定）'
+        ],
+        boundaries: [
+          '開發集搜尋為單種子（Seed 11）探索，最終推論全數建立在獨立的 78 專案三種子確認集上。'
+        ]
+      },
+      step5: {
+        stage: '第二站｜隔離協定與開發集回退',
+        section: '§4.1 預先回退準則',
+        title: '判斷：最佳軟門檻雙軌 AP ≥ 最佳硬門檻？',
+        summary: '依據第一次協定鎖定之預先回退規則：若最佳軟門檻於開發集之雙軌平均階梯式 AP 未能達到或超越最佳硬門檻，則自動放棄軟門檻作為主方法，回退至硬門檻。',
+        metrics: [
+          '開發集最佳軟門檻雙軌 AP：0.1389（c* = 0.25）',
+          '開發集最佳硬門檻雙軌 AP：0.1705（λ = 0.25）',
+          '判別結果：No（0.1389 < 0.1705），觸發回退'
+        ],
+        boundaries: [
+          '軟門檻在無剪枝 CART 上失效之現象「與純葉過擬合機制一致」，但本研究未另設剪枝 CART 直接對照組。'
+        ]
+      },
+      step5_yes: {
+        stage: '第二站｜隔離協定與開發集回退',
+        section: '§4.1 反事實路徑（未觸發）',
+        title: '沿用軟門檻為主方法（本實證未觸發）',
+        summary: '此為協定鎖定前預設之正路徑；因實證開發集上軟門檻表現顯著低於硬門檻（0.1389 vs. 0.1705），本路徑並未觸發。',
+        metrics: [
+          '實測狀態：未觸發（0 次執行）'
+        ],
+        boundaries: [
+          '雖未作為主方法，仍保留開發集最佳軟化陡度 c* = 0.25，於後續消融實驗（S-E1、S-BR）中保留軟化對照。'
+        ]
+      },
+      step5b: {
+        stage: '第二站｜隔離協定與開發集回退',
+        section: '§3.3 & §4.1 主方法鎖定',
+        title: '觸發預先回退：鎖定 Con-TPE (Ours, R+O+E)',
+        summary: '依回退規則鎖定硬門檻與約束權重 λ = 0.25，疊加預先固定之 K = 3 獨立種子中位集成，正式定名為 Con-TPE（表格／程式碼代號 Ours），並完成第二次 FreeTSA 協定鎖定。',
+        metrics: [
+          '主方法組成：R（觸發率約束 λ=0.25）＋ O（階梯式 AP 目標）＋ E（K=3 中位集成）',
+          '保留軟化參數 c* = 0.25 供第三站消融組 S-E1 與 S-BR 使用'
+        ],
+        boundaries: [
+          'LiteSoft-TPE 指涉完整四元件（S+R+O+E）探索框架；Con-TPE（Ours）則專指回退鎖定後之硬門檻主方法（R+O+E）。'
+        ]
+      },
+      step6: {
+        stage: '第三站｜雙軌正式執行與元件消融',
+        section: '§3.4 雙軌評估協定',
+        title: '雙軌並行執行（WPDP 與 CPDP 皆執行）',
+        summary: '對全量 98 個專案跨三組種子（11, 22, 33）並行執行專案內（WPDP）與跨專案 0% 冷啟動（CPDP 0%）兩條評估軌道；其中嚴格隔離之 78 個確認測試專案用於第四站確認性主假說檢定，全量 98 專案同時支援深度診斷與穩健性檢驗。',
+        metrics: [
+          '全量執行專案數：98 專案（含 78 個確認測試專案）；隨機種子：11, 22, 33',
+          '每條軌道對照 9 組主策略（含 3 組唯讀基線 A/B/C、逐步消融與對等算力 Ours-150）'
+        ],
+        boundaries: [
+          'CPDP-C 為本研究將原論文動態神經架構延伸套用至跨專案協定之實作，原論文公開程式碼僅實作 WPDP。'
+        ]
+      },
+      step6_wpdp: {
+        stage: '第三站｜雙軌正式執行與元件消融',
+        section: '§3.4 WPDP 軌道',
+        title: 'WPDP：單專案 v1–v4 內層 4 折 GroupKFold',
+        summary: '針對單一目標專案，僅使用該專案歷史版本 v1–v4，以版本為群組執行內層 4 折 GroupKFold 搜尋 15 維門檻向量，再將訓練與測試集轉換為 11 維氣味特徵。',
+        metrics: [
+          '內層交叉驗證：4 折版本 GroupKFold（v1, v2, v3, v4）',
+          'Con-TPE 單核心平均耗時：9.77 s（對基線 C 快 1.24×）'
+        ],
+        boundaries: [
+          '基線 C 主實驗採 2-1-1 隱藏層／bs=256，當初篩選過程未記錄於工作區；跨批次計時差異須審慎解讀。'
+        ]
+      },
+      step6_cpdp: {
+        stage: '第三站｜雙軌正式執行與元件消融',
+        section: '§3.4 CPDP 0% 軌道',
+        title: 'CPDP 0%：10 折專案 GroupKFold ＋ 5,000 列來源池',
+        summary: '以與舊基線對齊之外層 10 折專案切分，合併 9 折來源專案之 v1–v4 並以 MiniBatchKMeans 壓縮為 5,000 列來源池；以 3 折來源專案 GroupKFold 搜尋共享門檻，再針對目標專案執行 k=10 無監督 KNN 相關性過濾。',
+        metrics: [
+          '外層切分：10 折專案 GroupKFold；目標專案不提供任何歷史缺陷標籤（0% 冷啟動）',
+          'Con-TPE 單核心均攤耗時：0.75 s（對基線 C 快 2.65×）'
+        ],
+        boundaries: [
+          '既有基線均攤耗時未計入來源池壓縮時間，故 CPDP 2.65× 加速屬保守估計。'
+        ]
+      },
+      step7: {
+        stage: '第三站｜雙軌正式執行與元件消融',
+        section: '§3.2, §3.4 & §4.4',
+        title: '訓練端安全 SMOTE (k=5) ＋ 無剪枝 CART',
+        summary: '僅於訓練端執行安全 SMOTE 過採樣以緩解類別不平衡，接著訓練不限深度之基尼係數決策樹 CART 並對 v5 測試集輸出預測機率。WPDP 另設輔助單隱藏層神經網路（-NN）對照層，並與 3 組唯讀基線（A、B、C）構成 9 組主對照／消融策略。',
+        metrics: [
+          '主分類器：CART（criterion=gini, max_depth=None）',
+          'WPDP 輔助層：單隱藏層 256 神經元 NN（bs=256, 早停耐心 20）',
+          '9 組策略：A, B, B-AP, B-R, S-E1, S-BR, Con-TPE (Ours), Ours-150, C'
+        ],
+        boundaries: [
+          'B 到 B-AP 同時包含內層目標改動與 TPE 取樣種子派生策略差異，不單獨歸因於內層目標。',
+          'WPDP-NN 層中 Ours-NN 對 C-NN 未達 Holm 顯著（p_holm = 0.0891）。'
+        ]
+      },
+      step8: {
+        stage: '第三站｜雙軌正式執行與元件消融',
+        section: '§3.5 防洩漏容器設計',
+        title: '判斷：EvaluationVault 授權驗證通過？',
+        summary: '所有測試集 v5 真實標籤皆封裝於 EvaluationVault 容器中，在門檻搜尋、KNN 過濾、SMOTE 與分類器訓練期間完全不可存取，僅於最終計分階段接受唯一一次授權解鎖。',
+        metrics: [
+          '總授權解鎖次數：全實驗累計 4,898 次（開發 480 + 正式 4,410 + 壓力測試 8）',
+          '未授權存取阻斷：實測 0 次違規'
+        ],
+        boundaries: [
+          'EvaluationVault 防範的是程式碼執行期的測試標籤洩漏，與第二站 FreeTSA 協定鎖定屬不同層級之防護。'
+        ]
+      },
+      step8_no: {
+        stage: '第三站｜雙軌正式執行與元件消融',
+        section: '§3.5 異常阻斷路徑（實測 0 次）',
+        title: '拋出 PermissionError 並終止',
+        summary: '若任何訓練或搜尋函式試圖在未授權狀態下讀取 v5 真實標籤，EvaluationVault 會立即拋出 PermissionError 強制終止流程。',
+        metrics: [
+          '實測觸發次數：0 次（全部 4,898 次皆為合法唯一解鎖）'
+        ],
+        boundaries: [
+          '此為防呆保護分支，確保測試集標籤在推論前零接觸。'
+        ]
+      },
+      step8b: {
+        stage: '第三站｜雙軌正式執行與元件消融',
+        section: '§3.5 指標計算與洗牌測試',
+        title: '唯一一次授權解鎖 v5 真實標籤與計分',
+        summary: '解鎖 v5 真實標籤後，統一計算主指標無插值階梯式 AP，並並列輸出梯形 AUC-PRC、ROC-AUC、F1 與工作量感知指標 Recall@20% LOC。另以負向標籤洗牌壓力測試（4 個案例 × 2 項雜湊＝8/8 項檢核）驗證管線無隱性洩漏。',
+        metrics: [
+          '負向標籤洗牌測試：8/8 項雜湊檢核（4 案例 × 門檻向量與預測機率）位元組完全一致',
+          'Metrics.csv 銜接率：100.00%（無漏接計算 Recall@20% LOC）'
+        ],
+        boundaries: [
+          'Con-TPE 之 Recall@20% LOC 顯著低於基線 C（WPDP 0.1631 vs. 0.1933；CPDP 0.1500 vs. 0.2170）。'
+        ]
+      },
+      step9: {
+        stage: '第四站｜確認性檢定與敏感度複查',
+        section: '§4.2 確認性主假說檢定',
+        title: '判斷：H1–H4 單尾 Holm Wilcoxon (n=78) 全數成立？',
+        summary: '於 78 個確認專案、三種子平均之階梯式 AP 上，對 H1（WPDP Ours−C）、H2（CPDP Ours−C）、H3（WPDP Ours−A）、H4（CPDP Ours−A）執行配對單尾 Wilcoxon 檢定與 Holm 校正。',
+        metrics: [
+          'H1（WPDP Ours−C）：Δ = +0.0105, p_holm = 0.0036, 配對 r = +0.350（勝率 62.8%）',
+          'H2（CPDP Ours−C）：Δ = +0.0110, p_holm = 0.0016, 配對 r = +0.412（勝率 60.3%）',
+          'H3（WPDP Ours−A）：Δ = +0.0183, p_holm = 3.04e-05, 配對 r = +0.564（勝率 71.8%）',
+          'H4（CPDP Ours−A）：Δ = +0.0109, p_holm = 0.0013, 配對 r = +0.435（勝率 69.2%）'
+        ],
+        boundaries: [
+          '雖配對 r 達中度，但跨專案無配對效應量 Cliff’s δ 僅 +0.039 至 +0.065，屬微弱量級。'
+        ]
+      },
+      step9_no: {
+        stage: '第四站｜確認性檢定與敏感度複查',
+        section: '§4.2 反事實路徑（未觸發）',
+        title: '不主張優越性（未觸發）',
+        summary: '若 H1–H4 任一主假說未通過 Holm 校正顯著水準，則不主張相對對應基線之統計優越性。本實證中 4/4 全數成立，故未走此路。',
+        metrics: [
+          '實測狀態：未觸發（H1–H4 4/4 成立）'
+        ],
+        boundaries: [
+          '即使主假說成立，仍須誠實揭露相對未約束 B-AP 與舊 B 的比較結果。'
+        ]
+      },
+      step9b: {
+        stage: '第四站｜確認性檢定與敏感度複查',
+        section: '§4.2, §4.3 & §4.9',
+        title: '確立主結果、消融比較與非確認性敏感度複查',
+        summary: '彙整確認性主成績單、AP–耗時帕雷托權衡，並針對架構與邊界假設執行三項 Seed 11 非確認性敏感度複查：C-paper（大批量加深架構 bs=8192）、C-fullpool（全量來源池）與 Bounds-[1%, 20%]。',
+        metrics: [
+          'WPDP 階梯式 AP：Ours 0.1860 vs. C 0.1755 / A 0.1677',
+          'CPDP 階梯式 AP：Ours 0.1732 vs. C 0.1621 / A 0.1622',
+          '三項敏感度複查（Seed 11）：C-paper、C-fullpool、Bounds-[1%, 20%]'
+        ],
+        boundaries: [
+          '在 AP–耗時平面上，Con-TPE 受未約束 B-AP 支配（WPDP −0.0089，13 對家族 p_holm = 0.0137；CPDP −0.0042 不顯著），不主張無約束帕雷托最優；相對舊 B 亦不顯著。',
+          '三項敏感度複查皆為單種子（Seed 11）非確認性檢驗。'
+        ]
+      },
+      step10: {
+        stage: '第五站｜四項深度診斷與稽核定稿',
+        section: '§4.5–§4.8 四項深度診斷',
+        title: '執行四項深度診斷分析',
+        summary: '從機制面閉環解釋實驗現象：（1）觸發率退化與全零向量取捨；（2）跨種子門檻百分位穩定度與 ICC(1)；（3）預測機率離散度與梯形 PR 膨脹；（4）五個代表性專案之實體指標反正規化還原。',
+        metrics: [
+          '診斷一：Lazy Class 壓降至 26.1%（WPDP）/ 23.9%（CPDP）；含 Lazy 全零率升至 51.2% / 53.5%',
+          '診斷二：跨種子目標百分位 SD 相對 B 降 38.4% / 41.8%；CPDP 平均 ICC(1) = −0.157',
+          '診斷三：軟門檻於無剪枝 CART 產生梯形膨脹 +0.1452 至 +0.1817（S-E1 僅 2.1–4.1 個不重複機率）',
+          '診斷四：5 專案實體反正規化重建最大誤差僅 3.33e-16'
+        ],
+        boundaries: [
+          '實體反正規化為 v5 同版本事後還原，未直接驗證前向跨版本套用之漂移誤差。',
+          'CPDP 負 ICC(1) 反映折間變異小於折內跨種子變異，須如實揭露。'
+        ]
+      },
+      step11: {
+        stage: '第五站｜四項深度診斷與稽核定稿',
+        section: '附錄 F 自動化稽核與驗證封包',
+        title: '通過 Gate T0–T9 自動化稽核與 6 本 Colab 筆記本',
+        summary: '透過自動化檢核腳本與 6 本可重現 Colab 驗證筆記本，全面比對論文文字、表格數值、8 張 300 DPI 圖表雜湊與 31 篇參考文獻連結，確保零數值漂移與零格式違規。',
+        metrics: [
+          'Gate T0–T9：全數 PASS；73/73 目錄同步；0 空白頁',
+          '文獻稽核：31 篇參考文獻全數 HTTP-200 驗證通過；0 AST 字面數違規',
+          '驗證封包：verification_bundle.zip 共 134 條目，SHA256SUMS_V2 133/133 通過'
+        ],
+        boundaries: [
+          'rev2.5 → rev2.6 僅做兩項純文字精準修補（對齊大批量架構口徑與附錄 A 方向互易註記），不重跑實驗、8 張圖 SHA-256 逐位元組不變。'
+        ]
+      },
+      step12: {
+        stage: '第五站｜四項深度診斷與稽核定稿',
+        section: '定稿狀態',
+        title: '結束（定稿 rev2.6）',
+        summary: '完整碩士論文 80 頁定稿與驗證封包（verification_bundle.zip）同步完成，所有論述、數據、圖表與研究邊界達成一致。',
+        metrics: [
+          '最終版本：rev2.6（產出日期 2026-12-07）',
+          '總頁數：80 頁 PDF（含第 1–6 章、31 篇文獻、附錄 A–F）'
+        ],
+        boundaries: [
+          '口試與投稿階段皆須嚴格維持本版之誠實邊界口徑。'
+        ]
+      }
+    };
+
+    // =========================================================================
+    // 2. 互動狀態控制（縮放、拖曳平移、五站標示切換、右側詳情面板）
+    // =========================================================================
+    let currentZoom = 1.0;
+    let showStages = true;
+    let activeNodeKey = 'step1';
+
+    const canvasPaper = document.getElementById('canvasPaper');
+    const canvasViewport = document.getElementById('canvasViewport');
+    const btnZoomReset = document.getElementById('btnZoomReset');
+    const stageMarkersGroup = document.getElementById('stageMarkersGroup');
+    const stageDot = document.getElementById('stageDot');
+    const infoPanel = document.getElementById('infoPanel');
+    const infoContent = document.getElementById('infoContent');
+
+    function updateZoom(newZoom) {
+      currentZoom = Math.min(1.8, Math.max(0.45, Math.round(newZoom * 100) / 100));
+      canvasPaper.style.transform = `scale(${currentZoom})`;
+      // 調整外層佔位高度避免縮放後底部留白過大或截斷
+      const scaledHeight = 1840 * currentZoom;
+      canvasPaper.style.marginBottom = `${Math.max(0, scaledHeight - 1840 + 40)}px`;
+      btnZoomReset.textContent = `${Math.round(currentZoom * 100)}%`;
+    }
+
+    document.getElementById('btnZoomIn').addEventListener('click', () => updateZoom(currentZoom + 0.1));
+    document.getElementById('btnZoomOut').addEventListener('click', () => updateZoom(currentZoom - 0.1));
+    btnZoomReset.addEventListener('click', () => updateZoom(1.0));
+
+    // 切換左側「第一站～第五站」分段標示
+    document.getElementById('btnToggleStages').addEventListener('click', () => {
+      showStages = !showStages;
+      stageMarkersGroup.style.display = showStages ? 'inline' : 'none';
+      stageDot.className = showStages
+        ? 'w-2 h-2 rounded-full bg-emerald-500'
+        : 'w-2 h-2 rounded-full bg-slate-300';
+    });
+
+    // 切換右側資訊面板
+    function setPanelVisible(visible) {
+      if (visible) {
+        infoPanel.classList.remove('w-0', 'border-l-0');
+        infoPanel.classList.add('w-80', 'sm:w-96', 'border-l');
+      } else {
+        infoPanel.classList.add('w-0', 'border-l-0');
+        infoPanel.classList.remove('w-80', 'sm:w-96', 'border-l');
+      }
+    }
+
+    document.getElementById('btnTogglePanel').addEventListener('click', () => {
+      const isHidden = infoPanel.classList.contains('w-0');
+      setPanelVisible(isHidden);
+    });
+    document.getElementById('btnClosePanel').addEventListener('click', () => setPanelVisible(false));
+
+    // 渲染右側節點詳情
+    function renderNodeDetail(nodeKey) {
+      const data = NODE_DETAILS[nodeKey];
+      if (!data) return;
+      activeNodeKey = nodeKey;
+
+      // 更新 SVG 高亮狀態
+      document.querySelectorAll('.flow-node').forEach(el => {
+        if (el.getAttribute('data-node') === nodeKey) {
+          el.classList.add('active');
+        } else {
+          el.classList.remove('active');
+        }
+      });
+
+      const metricsHtml = data.metrics.map(m =>
+        `<li class="flex items-start gap-2"><span class="text-amber-600 mt-0.5">▪</span><span>${m}</span></li>`
+      ).join('');
+
+      const boundariesHtml = data.boundaries.map(b =>
+        `<li class="flex items-start gap-2"><span class="text-rose-600 mt-0.5">!</span><span>${b}</span></li>`
+      ).join('');
+
+      infoContent.innerHTML = `
+        <div class="space-y-1">
+          <div class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-slate-100 text-slate-700 text-xs font-semibold">
+            ${data.stage}
+          </div>
+          <div class="text-xs text-slate-500 font-medium">${data.section}</div>
+          <h2 class="text-base font-bold text-slate-900 pt-1 leading-snug">${data.title}</h2>
+        </div>
+
+        <div class="text-slate-700 leading-relaxed text-[13px] bg-slate-50 p-3 rounded border border-slate-200">
+          ${data.summary}
+        </div>
+
+        <div class="space-y-2">
+          <h3 class="text-xs font-bold text-slate-800 uppercase tracking-wide flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-xs bg-[#FAE59D] border border-slate-700 inline-block"></span>
+            關鍵 rev2.6 實證數據與規格
+          </h3>
+          <ul class="space-y-1.5 text-[13px] text-slate-700 leading-relaxed">
+            ${metricsHtml}
+          </ul>
+        </div>
+
+        <div class="space-y-2 pt-2 border-t border-slate-100">
+          <h3 class="text-xs font-bold text-rose-800 uppercase tracking-wide flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-[#F6C6C7] border border-rose-700 inline-block"></span>
+            誠實研究邊界（口試必守口徑）
+          </h3>
+          <ul class="space-y-1.5 text-[13px] text-slate-700 leading-relaxed bg-rose-50/60 p-3 rounded border border-rose-200/70">
+            ${boundariesHtml}
+          </ul>
+        </div>
+      `;
+    }
+
+    // 綁定所有流程圖節點點擊事件
+    document.querySelectorAll('.flow-node').forEach(node => {
+      node.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const key = node.getAttribute('data-node');
+        renderNodeDetail(key);
+        setPanelVisible(true);
+      });
+    });
+
+    // 畫布滑鼠拖曳平移
+    let isDragging = false;
+    let startX, startY, scrollLeft, scrollTop;
+
+    canvasViewport.addEventListener('mousedown', (e) => {
+      if (e.target.closest('.flow-node')) return;
+      isDragging = true;
+      canvasViewport.classList.add('dragging');
+      startX = e.pageX - canvasViewport.offsetLeft;
+      startY = e.pageY - canvasViewport.offsetTop;
+      scrollLeft = canvasViewport.scrollLeft;
+      scrollTop = canvasViewport.scrollTop;
+    });
+
+    window.addEventListener('mouseup', () => {
+      isDragging = false;
+      canvasViewport.classList.remove('dragging');
+    });
+
+    canvasViewport.addEventListener('mousemove', (e) => {
+      if (!isDragging) return;
+      e.preventDefault();
+      const x = e.pageX - canvasViewport.offsetLeft;
+      const y = e.pageY - canvasViewport.offsetTop;
+      canvasViewport.scrollLeft = scrollLeft - (x - startX);
+      canvasViewport.scrollTop = scrollTop - (y - startY);
+    });
+
+    // =========================================================================
+    // 3. 匯出純淨 SVG 與 2 倍解析度 PNG（自動反映目前五站標示開關狀態）
+    // =========================================================================
+    function getCleanSerializedSVG() {
+      const svgEl = document.getElementById('flowchartSVG');
+      const clone = svgEl.cloneNode(true);
+      // 移除互動高亮外框，確保匯出圖檔純淨
+      clone.querySelectorAll('.flow-node.active').forEach(el => el.classList.remove('active'));
+      const stageClone = clone.querySelector('#stageMarkersGroup');
+      if (stageClone && !showStages) {
+        stageClone.remove();
+      }
+      const serializer = new XMLSerializer();
+      let source = serializer.serializeToString(clone);
+      if (!source.match(/^<svg[^>]+xmlns="http:\/\/www\.w3\.org\/2000\/svg"/)) {
+        source = source.replace(/^<svg/, '<svg xmlns="http://www.w3.org/2000/svg"');
+      }
+      return '<?xml version="1.0" encoding="UTF-8"?>\n' + source;
+    }
+
+    document.getElementById('btnExportSVG').addEventListener('click', () => {
+      try {
+        const svgData = getCleanSerializedSVG();
+        const blob = new Blob([svgData], { type: 'image/svg+xml;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = 'LiteSoft-TPE_Con-TPE_rev2.6_flowchart.svg';
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+      } catch (err) {
+        console.error('SVG 匯出失敗:', err);
+      }
+    });
+
+    document.getElementById('btnExportPNG').addEventListener('click', () => {
+      try {
+        const svgData = getCleanSerializedSVG();
+        const svgBlob = new Blob([svgData], { type: 'image/svg+xml;charset=utf-8' });
+        const url = URL.createObjectURL(svgBlob);
+        const img = new Image();
+        img.onload = () => {
+          const scale = 2; // 2 倍高解析度
+          const canvas = document.createElement('canvas');
+          canvas.width = 1160 * scale;
+          canvas.height = 1840 * scale;
+          const ctx = canvas.getContext('2d');
+          ctx.fillStyle = '#FFFFFF';
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+          ctx.scale(scale, scale);
+          ctx.drawImage(img, 0, 0, 1160, 1840);
+          URL.revokeObjectURL(url);
+
+          const pngUrl = canvas.toDataURL('image/png');
+          const link = document.createElement('a');
+          link.href = pngUrl;
+          link.download = 'LiteSoft-TPE_Con-TPE_rev2.6_flowchart_2x.png';
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+        };
+        img.onerror = (err) => {
+          console.error('PNG 轉換失敗:', err);
+          URL.revokeObjectURL(url);
+        };
+        img.src = url;
+      } catch (err) {
+        console.error('PNG 匯出失敗:', err);
+      }
+    });
+
+    // =========================================================================
+    // 4. 初始化：依視窗寬度自動調整合適縮放，並預設選取第一站第一個節點
+    // =========================================================================
+    window.addEventListener('load', () => {
+      renderNodeDetail('step1');
+      if (window.innerWidth < 1024) {
+        setPanelVisible(false);
+        const fitZoom = Math.max(0.5, (window.innerWidth - 40) / 1160);
+        updateZoom(fitZoom);
+      } else {
+        updateZoom(0.85);
+      }
+    });
+  </script>
+</body>
+</html>
