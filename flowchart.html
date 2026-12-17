@@ -478,7 +478,7 @@
     <!-- 右側可收合輕量資訊卡面板 -->
     <aside id="infoPanel" class="w-80 sm:w-96 bg-white border-l border-slate-200 flex flex-col shrink-0 transition-all duration-200 z-10 overflow-hidden">
       <div class="px-4 py-3 border-b border-slate-200 flex items-center justify-between bg-slate-50">
-        <span class="text-xs font-bold uppercase tracking-wider text-slate-600">節點詳情與研究邊界</span>
+        <span class="text-xs font-bold uppercase tracking-wider text-slate-600">節點詳情</span>
         <button id="btnClosePanel" class="text-slate-400 hover:text-slate-700 text-sm px-1.5 py-0.5 rounded">✕</button>
       </div>
       <div id="infoContent" class="p-4 overflow-y-auto flex-1 space-y-4 text-sm">
@@ -502,9 +502,6 @@
           '執行環境：單核心鎖定（OMP/OPENBLAS/MKL/NUMEXPR=1、torch.set_num_threads(1)）',
           '資料規模：98 個 Apache Java 專案、v5 測試集共 152,585 筆類別實例',
           '版本狀態：rev2.6 定稿，Gate T0–T9 全數 PASS（80 頁 PDF）'
-        ],
-        boundaries: [
-          '所有實證數據均對應 2026-12-07 產出之 rev2.6 定稿，未做任何事後修改。'
         ]
       },
       step1: {
@@ -516,10 +513,7 @@
           'v5 測試集總筆數：152,585 筆；原始 Metrics.csv：628,060 筆（100.00% 精確銜接）',
           '欄位正規化實質：同版本內 Min-Max 線性正規化（值域 [0,1]），雖欄位命名帶 _zscore 後綴',
           '15 項門檻（T0–T14）映射至 11 項程式碼氣味'
-        ],
-        boundaries: [
-          '基線 A 直接沿用資料集預先計算之固定門檻氣味欄位，未經過修復版 src/smells.py 重算。',
-          '附錄 A 註記：unnecessary_abstraction（>）與 broken_modularization（<）依上游 models.py 與資料集實作對齊，與原論文 [1] 表 1 印刷方向互易。'
+        ] 表 1 印刷方向互易。'
         ]
       },
       step2: {
@@ -532,9 +526,6 @@
           '異常二（models.py:L30）：UA / BM 欄位索引由索引 6（FANIN）改為索引 4（NOF）',
           '異常三：全面統一採用無插值階梯式 AP 為主指標（並列報告梯形 AUC-PRC）',
           'Gate T0：845 份唯讀檔雜湊驗證通過；既有 CPDP（457,755 列）與 WPDP（2,746,530 列）鍵值 100% 對齊'
-        ],
-        boundaries: [
-          '基線 A、B、C 之單核心耗時係唯讀複用既有階段紀錄，跨批次硬體與系統負載是否完全一致未記錄。'
         ]
       },
       step3: {
@@ -545,9 +536,6 @@
         metrics: [
           '開發集：n = 20 專案（專用於軟硬門檻回退判斷與 λ 選擇）',
           '確認測試集：n = 78 專案（嚴格隔離於開發調參之外）'
-        ],
-        boundaries: [
-          '兩次 FreeTSA 時間戳定位為「協定鎖定（Protocol Lock）」，非臨床意義之結果盲測預先註冊；實際保護範圍限於軟硬回退決策與 λ 選擇。'
         ]
       },
       step4: {
@@ -558,9 +546,6 @@
         metrics: [
           '候選總數：12 組（9 組軟門檻 / 3 組硬門檻）',
           '開發集僅用來決定軟硬回退與最佳 λ，不在此階段調整 K 值（K=3 為預先固定）'
-        ],
-        boundaries: [
-          '開發集搜尋為單種子（Seed 11）探索，最終推論全數建立在獨立的 78 專案三種子確認集上。'
         ]
       },
       step5: {
@@ -572,9 +557,6 @@
           '開發集最佳軟門檻雙軌 AP：0.1389（c* = 0.25）',
           '開發集最佳硬門檻雙軌 AP：0.1705（λ = 0.25）',
           '判別結果：No（0.1389 < 0.1705），觸發回退'
-        ],
-        boundaries: [
-          '軟門檻在無剪枝 CART 上失效之現象「與純葉過擬合機制一致」，但本研究未另設剪枝 CART 直接對照組。'
         ]
       },
       step5_yes: {
@@ -584,9 +566,6 @@
         summary: '此為協定鎖定前預設之正路徑；因實證開發集上軟門檻表現顯著低於硬門檻（0.1389 vs. 0.1705），本路徑並未觸發。',
         metrics: [
           '實測狀態：未觸發（0 次執行）'
-        ],
-        boundaries: [
-          '雖未作為主方法，仍保留開發集最佳軟化陡度 c* = 0.25，於後續消融實驗（S-E1、S-BR）中保留軟化對照。'
         ]
       },
       step5b: {
@@ -597,9 +576,6 @@
         metrics: [
           '主方法組成：R（觸發率約束 λ=0.25）＋ O（階梯式 AP 目標）＋ E（K=3 中位集成）',
           '保留軟化參數 c* = 0.25 供第三站消融組 S-E1 與 S-BR 使用'
-        ],
-        boundaries: [
-          'LiteSoft-TPE 指涉完整四元件（S+R+O+E）探索框架；Con-TPE（Ours）則專指回退鎖定後之硬門檻主方法（R+O+E）。'
         ]
       },
       step6: {
@@ -610,9 +586,6 @@
         metrics: [
           '全量執行專案數：98 專案（含 78 個確認測試專案）；隨機種子：11, 22, 33',
           '每條軌道對照 9 組主策略（含 3 組唯讀基線 A/B/C、逐步消融與對等算力 Ours-150）'
-        ],
-        boundaries: [
-          'CPDP-C 為本研究將原論文動態神經架構延伸套用至跨專案協定之實作，原論文公開程式碼僅實作 WPDP。'
         ]
       },
       step6_wpdp: {
@@ -623,9 +596,6 @@
         metrics: [
           '內層交叉驗證：4 折版本 GroupKFold（v1, v2, v3, v4）',
           'Con-TPE 單核心平均耗時：9.77 s（對基線 C 快 1.24×）'
-        ],
-        boundaries: [
-          '基線 C 主實驗採 2-1-1 隱藏層／bs=256，當初篩選過程未記錄於工作區；跨批次計時差異須審慎解讀。'
         ]
       },
       step6_cpdp: {
@@ -636,9 +606,6 @@
         metrics: [
           '外層切分：10 折專案 GroupKFold；目標專案不提供任何歷史缺陷標籤（0% 冷啟動）',
           'Con-TPE 單核心均攤耗時：0.75 s（對基線 C 快 2.65×）'
-        ],
-        boundaries: [
-          '既有基線均攤耗時未計入來源池壓縮時間，故 CPDP 2.65× 加速屬保守估計。'
         ]
       },
       step7: {
@@ -650,10 +617,6 @@
           '主分類器：CART（criterion=gini, max_depth=None）',
           'WPDP 輔助層：單隱藏層 256 神經元 NN（bs=256, 早停耐心 20）',
           '9 組策略：A, B, B-AP, B-R, S-E1, S-BR, Con-TPE (Ours), Ours-150, C'
-        ],
-        boundaries: [
-          'B 到 B-AP 同時包含內層目標改動與 TPE 取樣種子派生策略差異，不單獨歸因於內層目標。',
-          'WPDP-NN 層中 Ours-NN 對 C-NN 未達 Holm 顯著（p_holm = 0.0891）。'
         ]
       },
       step8: {
@@ -664,9 +627,6 @@
         metrics: [
           '總授權解鎖次數：全實驗累計 4,898 次（開發 480 + 正式 4,410 + 壓力測試 8）',
           '未授權存取阻斷：實測 0 次違規'
-        ],
-        boundaries: [
-          'EvaluationVault 防範的是程式碼執行期的測試標籤洩漏，與第二站 FreeTSA 協定鎖定屬不同層級之防護。'
         ]
       },
       step8_no: {
@@ -676,9 +636,6 @@
         summary: '若任何訓練或搜尋函式試圖在未授權狀態下讀取 v5 真實標籤，EvaluationVault 會立即拋出 PermissionError 強制終止流程。',
         metrics: [
           '實測觸發次數：0 次（全部 4,898 次皆為合法唯一解鎖）'
-        ],
-        boundaries: [
-          '此為防呆保護分支，確保測試集標籤在推論前零接觸。'
         ]
       },
       step8b: {
@@ -689,9 +646,6 @@
         metrics: [
           '負向標籤洗牌測試：8/8 項雜湊檢核（4 案例 × 門檻向量與預測機率）位元組完全一致',
           'Metrics.csv 銜接率：100.00%（無漏接計算 Recall@20% LOC）'
-        ],
-        boundaries: [
-          'Con-TPE 之 Recall@20% LOC 顯著低於基線 C（WPDP 0.1631 vs. 0.1933；CPDP 0.1500 vs. 0.2170）。'
         ]
       },
       step9: {
@@ -704,9 +658,6 @@
           'H2（CPDP Ours−C）：Δ = +0.0110, p_holm = 0.0016, 配對 r = +0.412（勝率 60.3%）',
           'H3（WPDP Ours−A）：Δ = +0.0183, p_holm = 3.04e-05, 配對 r = +0.564（勝率 71.8%）',
           'H4（CPDP Ours−A）：Δ = +0.0109, p_holm = 0.0013, 配對 r = +0.435（勝率 69.2%）'
-        ],
-        boundaries: [
-          '雖配對 r 達中度，但跨專案無配對效應量 Cliff’s δ 僅 +0.039 至 +0.065，屬微弱量級。'
         ]
       },
       step9_no: {
@@ -716,9 +667,6 @@
         summary: '若 H1–H4 任一主假說未通過 Holm 校正顯著水準，則不主張相對對應基線之統計優越性。本實證中 4/4 全數成立，故未走此路。',
         metrics: [
           '實測狀態：未觸發（H1–H4 4/4 成立）'
-        ],
-        boundaries: [
-          '即使主假說成立，仍須誠實揭露相對未約束 B-AP 與舊 B 的比較結果。'
         ]
       },
       step9b: {
@@ -730,10 +678,6 @@
           'WPDP 階梯式 AP：Ours 0.1860 vs. C 0.1755 / A 0.1677',
           'CPDP 階梯式 AP：Ours 0.1732 vs. C 0.1621 / A 0.1622',
           '三項敏感度複查（Seed 11）：C-paper、C-fullpool、Bounds-[1%, 20%]'
-        ],
-        boundaries: [
-          '在 AP–耗時平面上，Con-TPE 受未約束 B-AP 支配（WPDP −0.0089，13 對家族 p_holm = 0.0137；CPDP −0.0042 不顯著），不主張無約束帕雷托最優；相對舊 B 亦不顯著。',
-          '三項敏感度複查皆為單種子（Seed 11）非確認性檢驗。'
         ]
       },
       step10: {
@@ -746,10 +690,6 @@
           '診斷二：跨種子目標百分位 SD 相對 B 降 38.4% / 41.8%；CPDP 平均 ICC(1) = −0.157',
           '診斷三：軟門檻於無剪枝 CART 產生梯形膨脹 +0.1452 至 +0.1817（S-E1 僅 2.1–4.1 個不重複機率）',
           '診斷四：5 專案實體反正規化重建最大誤差僅 3.33e-16'
-        ],
-        boundaries: [
-          '實體反正規化為 v5 同版本事後還原，未直接驗證前向跨版本套用之漂移誤差。',
-          'CPDP 負 ICC(1) 反映折間變異小於折內跨種子變異，須如實揭露。'
         ]
       },
       step11: {
@@ -761,9 +701,6 @@
           'Gate T0–T9：全數 PASS；73/73 目錄同步；0 空白頁',
           '文獻稽核：31 篇參考文獻全數 HTTP-200 驗證通過；0 AST 字面數違規',
           '驗證封包：verification_bundle.zip 共 134 條目，SHA256SUMS_V2 133/133 通過'
-        ],
-        boundaries: [
-          'rev2.5 → rev2.6 僅做兩項純文字精準修補（對齊大批量架構口徑與附錄 A 方向互易註記），不重跑實驗、8 張圖 SHA-256 逐位元組不變。'
         ]
       },
       step12: {
@@ -774,9 +711,6 @@
         metrics: [
           '最終版本：rev2.6（產出日期 2026-12-07）',
           '總頁數：80 頁 PDF（含第 1–6 章、31 篇文獻、附錄 A–F）'
-        ],
-        boundaries: [
-          '口試與投稿階段皆須嚴格維持本版之誠實邊界口徑。'
         ]
       }
     };
@@ -854,9 +788,6 @@
         `<li class="flex items-start gap-2"><span class="text-amber-600 mt-0.5">▪</span><span>${m}</span></li>`
       ).join('');
 
-      const boundariesHtml = data.boundaries.map(b =>
-        `<li class="flex items-start gap-2"><span class="text-rose-600 mt-0.5">!</span><span>${b}</span></li>`
-      ).join('');
 
       infoContent.innerHTML = `
         <div class="space-y-1">
@@ -881,15 +812,6 @@
           </ul>
         </div>
 
-        <div class="space-y-2 pt-2 border-t border-slate-100">
-          <h3 class="text-xs font-bold text-rose-800 uppercase tracking-wide flex items-center gap-1.5">
-            <span class="w-2 h-2 rounded-full bg-[#F6C6C7] border border-rose-700 inline-block"></span>
-            誠實研究邊界（口試必守口徑）
-          </h3>
-          <ul class="space-y-1.5 text-[13px] text-slate-700 leading-relaxed bg-rose-50/60 p-3 rounded border border-rose-200/70">
-            ${boundariesHtml}
-          </ul>
-        </div>
       `;
     }
 
